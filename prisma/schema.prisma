@@ -1,0 +1,105 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Utilisateur {
+  id_utilisateur               String   @id @default(uuid())
+  type                         String   // "ADMIN", "CLIENT", "AGENCE"
+  nom_utilisateur              String?
+  matriculefiscale_utilisateur String?
+  registrecommerce_utilisateur String?
+  adresse_utilisateur          String?
+  telephone_utilisateur        String?
+  email_utilisateur            String   @unique
+  description_utilisateur      String?
+  mdp_utilisateur              String?
+  poste_utilisateur            String?
+  etat_utilisateur             String   @default("ACTIVE") // "ACTIVE", "BLOCKED", "PENDING"
+
+  comptes             Compte[]
+  contactsEnvoyes     Contact[] @relation("ContactSender")
+  reservationsVoyage  ReservationVoyage[]
+  reservationsHotel   ReservationHotel[]
+  offresVoyage        OffreVoyage[]
+  offresHotel         OffreHotel[]
+}
+
+model Compte {
+  id      String @id @default(uuid())
+  login   String @unique
+  mdp     String // mot de passe
+  
+  utilisateurId String
+  utilisateur   Utilisateur @relation(fields: [utilisateurId], references: [id_utilisateur])
+}
+
+model Contact {
+  id_contact String @id @default(uuid())
+  nom        String
+  telephone  String
+  email      String
+  message    String
+
+  expediteurId String
+  expediteur   Utilisateur @relation("ContactSender", fields: [expediteurId], references: [id_utilisateur])
+}
+
+model OffreVoyage {
+  id_voyage   String   @id @default(uuid())
+  titre       String
+  date_depart DateTime
+  nombre_jour Int
+  destination String
+  prix        Float
+  description String
+  etat        String   @default("DISPONIBLE")
+  
+  id_Agence   String
+  agence      Utilisateur @relation(fields: [id_Agence], references: [id_utilisateur])
+
+  reservations ReservationVoyage[]
+}
+
+model OffreHotel {
+  id_hotel      String   @id @default(uuid())
+  Nom_hotel     String
+  nombre_etoile Int
+  date_debut    DateTime
+  nombre_jour   Int
+  titre         String
+  adresse       String
+  prix          Float
+  description   String
+  etat          String   @default("DISPONIBLE")
+
+  id_Agence     String
+  agence        Utilisateur @relation(fields: [id_Agence], references: [id_utilisateur])
+
+  reservations  ReservationHotel[]
+}
+
+model ReservationVoyage {
+  id_reservation_v String @id @default(uuid())
+  etat             String @default("CONFIRMEE")
+  
+  id_client        String
+  client           Utilisateur @relation(fields: [id_client], references: [id_utilisateur])
+
+  id_voyage        String
+  voyage           OffreVoyage @relation(fields: [id_voyage], references: [id_voyage])
+}
+
+model ReservationHotel {
+  id_reservation_hotel String @id @default(uuid())
+  etat                 String @default("CONFIRMEE")
+
+  id_client            String
+  client               Utilisateur @relation(fields: [id_client], references: [id_utilisateur])
+
+  id_hotel             String
+  hotel                OffreHotel  @relation(fields: [id_hotel], references: [id_hotel])
+}
